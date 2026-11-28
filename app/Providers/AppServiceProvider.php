@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Providers;
+
+use App\Services\CartService;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        Model::preventLazyLoading(! app()->isProduction());
+
+        Vite::prefetch(concurrency: 3);
+
+        View::composer(['welcome', 'shop.*', 'components.storefront-layout', 'layouts.navigation'], function ($view): void {
+            $view->with('cartCount', app(CartService::class)->totalCount());
+        });
+    }
+}
